@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Language of Flowers</title>
+    <style>
+        :root {
+            --primary-color: #d65db1; /* Orchid Pink */
+            --secondary-color: #e8f5e9; /* Light Green */
+            --text-color: #333;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            width: 100%;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin: 0;
+            font-family: 'Georgia', serif;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 90%;
+            margin-top: 30px;
+        }
+
+        .search-box {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #888;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        #result-area {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .flower-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: transform 0.2s;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .flower-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .flower-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .flower-meaning {
+            font-style: italic;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #888;
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The Language of Flowers</h1>
+        <p>Discover the secret messages hidden in nature</p>
+    </header>
+
+    <div class="container">
+        <div class="search-box">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchMode('flower')">Search by Flower</button>
+                <button class="tab-btn" onclick="switchMode('meaning')">Search by Meaning</button>
+            </div>
+            <input type="text" id="searchInput" placeholder="e.g. Rose or Love..." oninput="handleSearch()">
+        </div>
+
+        <div id="result-area">
+            <!-- Results will appear here -->
+            <div class="empty-state">Start typing to reveal the language...</div>
+        </div>
+    </div>
+
+    <script>
+        // The Database of Flower Language
+        const flowers = [
+            { name: "Rose", meaning: "Love, Passion, Respect", color: "Red" },
+            { name: "Red Rose", meaning: "Love, I love you", color: "Red" },
+            { name: "White Rose", meaning: "Innocence, Purity, Secret Admiration", color: "White" },
+            { name: "Yellow Rose", meaning: "Friendship, Joy, Care", color: "Yellow" },
+            { name: "Lily", meaning: "Purity, Innocence, The Soul", color: "White" },
+            { name: "Calla Lily", meaning: "Beauty", color: "White" },
+            { name: "Sunflower", meaning: "Adoration, Loyalty, Longevity", color: "Yellow" },
+            { name: "Tulip", meaning: "Declaration of Love, Perfect Love", color: "Pink" },
+            { name: "Daisy", meaning: "Innocence, Purity, Loyal Love", color: "White" },
+            { name: "Lavender", meaning: "Devotion, Luck, Success", color: "Purple" },
+            { name: "Orchid", meaning: "Beauty, Strength, Love", color: "Purple" },
+            { name: "Daffodil", meaning: "New Beginnings, Unrequited Love", color: "Yellow" },
+            { name: "Violet", meaning: "Loyalty, Faithfulness, Secret Love", color: "Purple" },
+            { name: "Peony", meaning: "Happy Life, Happy Marriage, Shame", color: "Pink" },
+            { name: "Jasmine", meaning: "Good Luck, Grace, Sweet Love", color: "White" },
+            { name: "Poppy", meaning: "Consolation, Eternal Sleep", color: "Red" },
+            { name: "Camellia", meaning: "Adoration, Perfection", color: "Pink" },
+            { name: "Hyacinth", meaning: "Sport, Game, Playfulness", color: "Blue" },
+            { name: "Chrysanthemum", meaning: "Optimism, Rest, Joy", color: "White" },
+            { name: "Aster", meaning: "Symbol of Love, Devotion", color: "Purple" },
+            { name: "Forget-Me-Not", meaning: "True Love, Memories", color: "Blue" },
+            { name: "Marigold", meaning: "Creativity, Patience, Courage", color: "Orange" },
+            { name: "Iris", meaning: "Fancy, Compliment, Faith", color: "Blue" }
+        ];
+
+        let currentMode = 'flower'; // 'flower' or 'meaning'
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const placeholder = mode === 'flower' ? 'e.g. Rose...' : 'e.g. Love...';
+            document.getElementById('searchInput').placeholder = placeholder;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('result-area').innerHTML = '<div class="empty-state">Start typing to reveal the language...</div>';
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultArea = document.getElementById('result-area');
+            
+            if (query.length === 0) {
+                resultArea.innerHTML = '<div class="empty-state">Start typing to reveal the language...</div>';
+                return;
+            }
+
+            let filtered = [];
+
+            if (currentMode === 'flower') {
+                // Search by Name
+                filtered = flowers.filter(f => f.name.toLowerCase().includes(query));
+            } else {
+                // Search by Meaning
+                filtered = flowers.filter(f => f.meaning.toLowerCase().includes(query));
+            }
+
+            displayResults(filtered);
+        }
+
+        function displayResults(data) {
+            const resultArea = document.getElementById('result-area');
+            resultArea.innerHTML = '';
+
+            if (data.length === 0) {
+                resultArea.innerHTML = '<div class="empty-state">No flowers found for that.</div>';
+                return;
+            }
+
+            data.forEach(flower => {
+                const card = document.createElement('div');
+                card.className = 'flower-card';
+                card.innerHTML = `
+                    <div class="flower-name">${flower.name}</div>
+                    <div class="flower-meaning">"${flower.meaning}"</div>
+                `;
+                resultArea.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
